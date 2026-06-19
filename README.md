@@ -1,4 +1,6 @@
 # Anchor-DKG & GJKR-DKG Artifact
+[![DOI](https://zenodo.org/badge/1274019504.svg)](https://doi.org/10.5281/zenodo.20756820)
+
 
 This repository contains the pure-Java implementation and benchmarking suite for the Anchor-DKG protocol, alongside a baseline implementation of the GJKR-DKG protocol.
 
