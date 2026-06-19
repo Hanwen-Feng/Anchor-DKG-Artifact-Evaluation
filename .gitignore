@@ -1,0 +1,13 @@
+# Build outputs
+/target/
+/out/
+*.class
+
+# IDE configurations
+.idea/
+*.iml
+.vscode/
+
+# OS junk
+.DS_Store
+Thumbs.db
