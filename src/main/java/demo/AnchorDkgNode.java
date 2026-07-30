@@ -60,13 +60,13 @@ public class AnchorDkgNode {
 
     private final boolean isRepeat;
 
-    public AnchorDkgNode(Integer groupSize, Integer t, Integer nid, Set<Integer> repeatParties){
+    public AnchorDkgNode(Integer groupSize, Integer t, Integer nid, Set<Integer> repeatParties, byte[] masterKey){
         GROUP_SIZE = groupSize;
         this.zpPoly = EccZpPolyFactory.createInstance(EccZpPolyFactory.ZpPolyType.JDK_ECC_LAGRANGE, ecc.getN());
         DEGREE_T = t;
         NODE_ID = nid;
         SECURE_RANDOM = new SecureRandom();
-        masterKey = SECURE_RANDOM.generateSeed(16);
+        this.masterKey = masterKey;
         zeroToNArray = IntStream.range(0, GROUP_SIZE + 1)
                 .mapToObj(BigInteger::valueOf)
                 .toArray(BigInteger[]::new);
@@ -83,6 +83,7 @@ public class AnchorDkgNode {
         this.repeatParties = repeatParties;
         this.isRepeat = this.repeatParties.contains(NODE_ID);
     }
+
 
     public RoundOneOutput roundOne(byte[] sid){
         BigInteger si = BigIntegerUtils.byteArrayToBigInteger(hash.digestToBytes( Bytes.concat(masterKey, sid)));

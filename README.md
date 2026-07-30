@@ -2,7 +2,7 @@
 [![DOI](https://zenodo.org/badge/1274019504.svg)](https://doi.org/10.5281/zenodo.20756820)
 
 
-This repository contains the pure-Java implementation and benchmarking suite for the Anchor-DKG protocol, alongside a baseline implementation of the GJKR-DKG protocol.
+This repository contains a pure Java implementation and benchmarking suite for the Anchor-DKG protocol, alongside a baseline implementation of the GJKR-DKG protocol. It does not rely on external C/C++ native libraries, so the measurements reflect Java-only computational efficiency rather than platform-specific native acceleration.
 
 This artifact is fully self-contained and designed to be easily reproducible using Docker. 
 
@@ -27,7 +27,7 @@ To run the automated benchmarking script and print real-time execution statistic
 ```bash
 docker run --name dkg-eval --rm anchor-dkg-benchmark
 ```
-The console will display millisecond execution latencies across configured protocol sizes where $n \in \{16,32,64,128,256,512\}$ and threshold bounds $t \in \{n/2,3n/4\}$.
+The console will display millisecond execution latencies across configured protocol sizes where $n \in \{16,32,64,128,256,512\}$ and threshold bounds $t \in \{n/2,4n/5\}$.
 
 ### 3. Extract Performance Data CSV
 The benchmark writes an aggregated, tabular matrix to a persistent file named `benchmark_results.csv`. To extract this file to your host filesystem for analysis or plotting without destroying the container context, run the benchmark container without the `--rm` flag:
@@ -68,7 +68,8 @@ The execution metrics will populate within a newly generated `benchmark_results.
 
 Please note the following design characteristics regarding the scope of this implementation and its automated benchmarks:
 
-* **Academic Proof of Concept:** This codebase is a research prototype intended strictly for academic peer review and artifact evaluation. It has not been audited for production deployment and is not intended for real-world industrial systems.
+* **Academic Proof of Concept:** This codebase is a research prototype intended strictly for academic peer review and artifact evaluation. It is not audited for production deployment and is not suitable for direct real-world use.
+* **Pure Java Implementation:** The implementation is deliberately pure Java and does not use external C/C++ libraries. This keeps the benchmark focused on Java computation efficiency for the Anchor-DKG schemes rather than platform-specific native performance optimizations.
 * **Local Computation Isolation:** To strictly isolate and evaluate the cryptographic computational overhead of the core protocols, the benchmarks measure local CPU costs only. Network transport layers, message serialization overheads, and network latencies are intentionally excluded.
 * **Simulated Multi-Party Input:** To evaluate how a single node scales when processing messages from $n$ distinct parties without the immense infrastructure overhead of orchestrating $n$ separate containers, `BenchmarkUtils.java` generates simulated inputs by safely cloning a single honest node's cryptographic outputs.
 * **Simulated Round 5 Execution:** In Anchor-DKG's fifth round, a node verifies zero-knowledge proofs from all other parties. Because our benchmark environment simulates inputs by cloning a single node's output, strict verification of these identical proofs against non-identical protocol commitments would cause the state machine to reject and abort. To capture the precise, real-world computational cost without an early abort, we use specialized `fakeRoundFive` (and `fakeProtocolEnd` for GJKR) execution blocks. These methods execute the exact heavy cryptographic primitives (e.g., Pedersen commitments and NIZK proof verification) to capture accurate CPU execution times, but bypass final boolean conditional flags to force a successful "happy path" protocol completion.

@@ -25,11 +25,15 @@ public class AnchorDkgNodeTest {
             repeatParties.add(i);
         }
 
-        AnchorDkgNode[] nodes = new AnchorDkgNode[groupSize];
+                AnchorDkgNode[] nodes = new AnchorDkgNode[groupSize];
+        java.security.SecureRandom secureRandom = new java.security.SecureRandom();
         for (int i = 0; i < groupSize; i++) {
+            byte[] masterKey = new byte[16];
+            secureRandom.nextBytes(masterKey);
             // Node IDs are 1-indexed in the implementation (1 to groupSize)
-            nodes[i] = new AnchorDkgNode(groupSize, thresholdT, i + 1, repeatParties);
+            nodes[i] = new AnchorDkgNode(groupSize, thresholdT, i + 1, repeatParties, masterKey);
         }
+
 
         // Round 1: Setup and Commit
         AnchorDkgNode.RoundOneOutput[] r1Outputs = new AnchorDkgNode.RoundOneOutput[groupSize];
